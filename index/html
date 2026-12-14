@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paso del Norte Hydration AI | El Paso - Ciudad Juárez</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        desert: {
+                            sand: '#F7F3EE',
+                            clay: '#D96B43',
+                            terracotta: '#B84A27',
+                            ochre: '#E5A93C',
+                            sky: '#0EA5E9',
+                            deep: '#0369A1',
+                            night: '#1C1917'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-[#F9F5F0] via-[#F2EBE1] to-[#E6EFF5] text-stone-800 min-h-screen antialiased selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- Top Navigation / Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/75 border-b border-stone-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#D96B43] to-[#E5A93C] flex items-center justify-center text-white shadow-md shadow-orange-500/20">
+                    <i data-lucide="droplets" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-stone-900">Paso del Norte <span class="text-[#D96B43]">HydroAI</span></h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-200">
+                            Borderplex Exclusive
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-500">Chihuahuan Desert Microclimate Hydration Engine • El Paso & Cd. Juárez</p>
+                </div>
+            </div>
+
+            <!-- Weather Mode Selector Pill -->
+            <div class="flex items-center bg-stone-200/70 p-1 rounded-xl border border-stone-300/60 shadow-inner">
+                <button id="btn-mode-live" onclick="setWeatherMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-white text-sky-700 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Live API
+                </button>
+                <button id="btn-mode-dec" onclick="setWeatherMode('december')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition-all">
+                    Dec Mild (~59°F)
+                </button>
+                <button id="btn-mode-summer" onclick="setWeatherMode('summer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition-all">
+                    July Peak (~103°F)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Location Search & Validation Banner -->
+        <section class="mb-6 bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-sm border border-stone-200/80">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                <!-- Search Input -->
+                <div class="lg:col-span-5 relative">
+                    <label for="location-input" class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                        1. Enter El Paso or Ciudad Juárez Neighborhood / Zone
+                    </label>
+                    <div class="relative flex items-center">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-[#D96B43] absolute left-3.5 pointer-events-none"></i>
+                        <input 
+                            type="text" 
+                            id="location-input" 
+                            placeholder="e.g., East El Paso, Pronaf, Samalayuca, Westside..." 
+                            autocomplete="off"
+                            class="w-full pl-10 pr-24 py-3 rounded-xl bg-stone-50 border border-stone-300 text-sm font-medium text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#D96B43]/50 focus:border-[#D96B43] transition-all"
+                        >
+                        <button 
+                            onclick="handleLocationSearch()" 
+                            class="absolute right-1.5 px-3.5 py-1.5 bg-[#D96B43] hover:bg-[#B84A27] text-white text-xs font-semibold rounded-lg transition-colors shadow-sm"
+                        >
+                            Analyze
+                        </button>
+                    </div>
+                    <!-- Autocomplete Dropdown -->
+                    <div id="autocomplete-list" class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white rounded-xl shadow-xl border border-stone-200 max-h-60 overflow-y-auto divide-y divide-stone-100">
+                    </div>
+                </div>
+
+                <!-- Quick Select Dropdown & Activity Level -->
+                <div class="lg:col-span-4">
+                    <label for="zone-select" class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                        Or Quick-Select Borderplex Zone
+                    </label>
+                    <select id="zone-select" onchange="selectZoneById(this.value)" class="w-full px-3.5 py-3 rounded-xl bg-stone-50 border border-stone-300 text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500">
+                        <optgroup label="El Paso, Texas (USA)">
+                            <option value="east-ep" selected>East El Paso (3,920 ft)</option>
+                            <option value="downtown-ep">Downtown El Paso / Segundo Barrio (3,740 ft)</option>
+                            <option value="westside-ep">Westside / Upper Valley / Franklin Mtns (4,150 ft)</option>
+                            <option value="northeast-ep">Northeast El Paso / Fort Bliss (3,980 ft)</option>
+                            <option value="lower-valley">Lower Valley / Ysleta (3,660 ft)</option>
+                            <option value="socorro">Socorro / San Elizario (3,640 ft)</option>
+                            <option value="horizon">Horizon City (4,020 ft)</option>
+                        </optgroup>
+                        <optgroup label="Ciudad Juárez, Chihuahua (MEX)">
+                            <option value="juarez-centro">Ciudad Juárez Centro (3,730 ft)</option>
+                            <option value="pronaf">Pronaf / Zona Dorada (3,760 ft)</option>
+                            <option value="zaragoza">Zaragoza / Waterfill (3,650 ft)</option>
+                            <option value="anapra">Anapra / Sierra de Juárez Foothills (3,950 ft)</option>
+                            <option value="samalayuca">Samalayuca Dunes (4,210 ft)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- Outdoor Exposure / Activity Factor -->
+                <div class="lg:col-span-3">
+                    <label for="activity-select" class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                        2. Daily Exposure Level
+                    </label>
+                    <select id="activity-select" onchange="recalculateHydration()" class="w-full px-3.5 py-3 rounded-xl bg-stone-50 border border-stone-300 text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500">
+                        <option value="1.0">Indoor / Light Commute (1.0x)</option>
+                        <option value="1.25" selected>Moderate Outdoor / Walking (1.25x)</option>
+                        <option value="1.55">Active Outdoor / Trail / Labor (1.55x)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Geofence Restriction Alert Box (Hidden by default, shown on invalid city input) -->
+            <div id="geofence-alert" class="hidden mt-4 p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3 transition-all">
+                <div class="p-2 rounded-lg bg-red-100 text-red-600 shrink-0">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-sm font-bold text-red-900">Outside El Paso – Ciudad Juárez Geofence</h3>
+                    <p id="geofence-alert-text" class="text-xs text-red-700 mt-0.5 leading-relaxed">
+                        This prototype exclusively models microclimates within the Paso del Norte borderplex (El Paso County, TX & Municipio de Juárez, CHIH). Please enter a valid local neighborhood or click a zone on the map below.
+                    </p>
+                </div>
+                <button onclick="hideGeofenceAlert()" class="text-red-400 hover:text-red-700 p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column: Stylized Borderplex Interactive Map (7 cols on lg) -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+                <div class="bg-white/85 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-sm border border-stone-200/80 flex-1 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#D96B43]">Interactive Borderplex Map</span>
+                            <h2 class="font-display font-bold text-lg text-stone-900">El Paso — Río Bravo / Rio Grande — Cd. Juárez</h2>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs text-stone-500">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Río Grande</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#D96B43] inline-block"></span> Selected Zone</span>
+                        </div>
+                    </div>
+
+                    <!-- Custom Stylized SVG Map of El Paso - Juarez -->
+                    <div class="relative w-full rounded-2xl overflow-hidden border border-stone-200 bg-gradient-to-b from-[#EFE6D8] via-[#E8DEC8] to-[#DFD1B8] shadow-inner aspect-[16/11] sm:aspect-[16/10]">
+                        <svg id="borderplex-svg" viewBox="0 0 800 500" class="w-full h-full select-none">
+                            <defs>
+                                <!-- Topographic Grid Pattern -->
+                                <pattern id="desert-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#C7B9A3" stroke-width="0.6" stroke-dasharray="2,2"/>
+                                </pattern>
+                                <!-- Mountain Gradient -->
+                                <linearGradient id="mtn-grad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#B8A389" stop-opacity="0.7"/>
+                                    <stop offset="100%" stop-color="#D7C7B2" stop-opacity="0.2"/>
+                                </linearGradient>
+                                <!-- Sun Heat Glow -->
+                                <radialGradient id="heat-glow" cx="50%" cy="50%" r="50%">
+                                    <stop id="glow-stop-1" offset="0%" stop-color="#F97316" stop-opacity="0.35"/>
+                                    <stop id="glow-stop-2" offset="100%" stop-color="#F97316" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+
+                            <!-- Background Grid -->
+                            <rect width="800" height="500" fill="url(#desert-grid)" />
+
+                            <!-- Country Labels Watermark -->
+                            <text x="580" y="65" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="18" fill="#A3937D" opacity="0.55" letter-spacing="3">TEXAS • USA</text>
+                            <text x="90" y="455" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="18" fill="#A3937D" opacity="0.55" letter-spacing="3">CHIHUAHUA • MÉXICO</text>
+
+                            <!-- Franklin Mountains Range (North-Central El Paso) -->
+                            <path d="M 330 20 L 385 110 L 365 215 L 315 225 L 285 130 L 300 20 Z" fill="url(#mtn-grad)" stroke="#A69076" stroke-width="1.2"/>
+                            <path d="M 332 35 L 348 115 L 335 195" fill="none" stroke="#8C765C" stroke-width="1.5" stroke-linecap="round"/>
+                            <text x="342" y="105" font-size="10" font-weight="700" fill="#78634B" transform="rotate(75, 342, 105)" letter-spacing="1.5">FRANKLIN MTNS</text>
+
+                            <!-- Sierra de Juárez Range (West Juarez) -->
+                            <path d="M 80 270 L 210 295 L 235 375 L 130 415 L 55 340 Z" fill="url(#mtn-grad)" stroke="#A69076" stroke-width="1.2"/>
+                            <text x="115" y="345" font-size="10" font-weight="700" fill="#78634B" transform="rotate(18, 115, 345)" letter-spacing="1.2">SIERRA DE JUÁREZ</text>
+
+                            <!-- Samalayuca Sand Dunes (South Juarez) -->
+                            <path d="M 270 430 Q 320 405 370 430 T 470 430 L 450 480 L 260 480 Z" fill="#E3C598" opacity="0.75" stroke="#C8A26B" stroke-width="1"/>
+                            <text x="315" y="462" font-size="9" font-weight="700" fill="#9A7440" letter-spacing="1">MÉDANOS DE SAMALAYUCA</text>
+
+                            <!-- Major Highways (I-10 & Panamericana) -->
+                            <path d="M 140 40 L 265 180 L 325 245 L 510 265 L 760 320" fill="none" stroke="#C2B29B" stroke-width="3" stroke-dasharray="6,4"/>
+                            <text x="530" y="256" font-size="9" font-weight="600" fill="#8A7A63">I-10 CORRIDOR</text>
+
+                            <!-- RIO GRANDE / RIO BRAVO BORDER RIVER -->
+                            <path d="M 110 15 Q 185 120 245 215 Q 285 265 345 275 Q 460 292 595 365 Q 690 420 770 485" 
+                                  fill="none" stroke="#0EA5E9" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
+                            <path d="M 110 15 Q 185 120 245 215 Q 285 265 345 275 Q 460 292 595 365 Q 690 420 770 485" 
+                                  fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/>
+                            <text x="435" y="312" font-size="10" font-weight="700" fill="#0369A1" transform="rotate(24, 435, 312)" letter-spacing="1.2">RÍO GRANDE / RÍO BRAVO</text>
+
+                            <!-- Dynamic Heat Pulse Ring around active node -->
+                            <circle id="active-heat-ring" cx="520" cy="195" r="55" fill="url(#heat-glow)" class="transition-all duration-500"/>
+
+                            <!-- Interactive Map Nodes Group (Populated via JS) -->
+                            <g id="map-nodes-layer"></g>
+                        </svg>
+
+                        <!-- Floating Microclimate Badge on Map -->
+                        <div class="absolute bottom-3 left-3 right-3 sm:right-auto bg-white/90 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-stone-200/90 shadow-sm flex items-center gap-3">
+                            <div id="map-badge-icon" class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="sun" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="map-zone-title" class="text-xs font-bold text-stone-900">East El Paso</span>
+                                    <span id="map-country-tag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">TX, USA</span>
+                                </div>
+                                <p id="map-zone-coords" class="text-[11px] text-stone-500">31.77° N, 106.30° W • Elev. 3,920 ft</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Microclimate Telemetry Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80">
+                            <div class="flex items-center justify-between text-stone-500 mb-1">
+                                <span class="text-[11px] font-semibold uppercase">Ambient Temp</span>
+                                <i data-lucide="thermometer" class="w-3.5 h-3.5 text-[#D96B43]"></i>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="stat-temp-f" class="font-display font-bold text-xl text-stone-900">59°F</span>
+                                <span id="stat-temp-c" class="text-xs font-medium text-stone-500">(15°C)</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80">
+                            <div class="flex items-center justify-between text-stone-500 mb-1">
+                                <span class="text-[11px] font-semibold uppercase">Aridity / RH</span>
+                                <i data-lucide="wind" class="w-3.5 h-3.5 text-sky-600"></i>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="stat-humidity" class="font-display font-bold text-xl text-stone-900">24%</span>
+                                <span id="stat-aridity-label" class="text-[11px] font-semibold text-amber-700">Very Dry</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80">
+                            <div class="flex items-center justify-between text-stone-500 mb-1">
+                                <span class="text-[11px] font-semibold uppercase">UV & Solar</span>
+                                <i data-lucide="sun-medium" class="w-3.5 h-3.5 text-amber-500"></i>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="stat-uv" class="font-display font-bold text-xl text-stone-900">4.2</span>
+                                <span id="stat-uv-label" class="text-xs font-medium text-stone-500">Moderate</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80">
+                            <div class="flex items-center justify-between text-stone-500 mb-1">
+                                <span class="text-[11px] font-semibold uppercase">Heat Risk</span>
+                                <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            </div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="stat-risk" class="font-display font-bold text-base sm:text-lg text-emerald-700">Mild Desert</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: AI Hydration Engine & Interactive Bottle Counter (5 cols on lg) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+
+                <!-- Water Bottle Recommendation & Interactive Tracker Card -->
+                <div class="bg-white/90 backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-sm border border-sky-200/80 relative overflow-hidden">
+                    <!-- Subtle decorative top gradient bar -->
+                    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-400 via-blue-500 to-[#D96B43]"></div>
+
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-700">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Daily Hydration Target
+                            </span>
+                            <h2 class="font-display font-bold text-2xl sm:text-3xl text-stone-900 mt-0.5">
+                                <span id="bottle-count-target" class="text-sky-600">6</span> Water Bottles
+                            </h2>
+                            <p class="text-xs text-stone-500 mt-0.5">
+                                Standard 16.9 fl oz (500 mL) bottles • Total: <strong id="total-oz-ml" class="text-stone-700">101 oz / 3.0 L</strong>
+                            </p>
+                        </div>
+
+                        <!-- Circular Progress Indicator -->
+                        <div class="text-right">
+                            <div class="inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200">
+                                <span id="drank-counter-badge" class="font-display font-bold text-sm text-sky-800">0 / 6 Drank</span>
+                            </div>
+                            <button onclick="resetDrankBottles()" class="block ml-auto mt-1.5 text-[11px] font-medium text-stone-400 hover:text-stone-700 underline">
+                                Reset tracker
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-5 border border-stone-200/70">
+                        <div id="hydration-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Interactive Water Bottle Grid -->
+                    <div class="mb-3 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-stone-600">Tap each bottle as you finish it:</span>
+                        <span id="completion-message" class="text-xs font-bold text-emerald-600 hidden">Goal Reached!</span>
+                    </div>
+
+                    <div id="bottles-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
+                        <!-- Bottles injected dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- AI Hydration Engine Analysis Panel -->
+                <div class="bg-gradient-to-br from-stone-900 to-stone-800 text-stone-100 rounded-2xl p-5 sm:p-6 shadow-md border border-stone-700 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg bg-[#D96B43]/20 border border-[#D96B43]/40 flex items-center justify-center text-[#E5A93C]">
+                                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                                </div>
+                                <h3 class="font-display font-bold text-base text-white">AI Desert Physiology Brief</h3>
+                            </div>
+                            <span id="weather-source-tag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-700 text-stone-300">
+                                OPEN-METEO LIVE
+                            </span>
+                        </div>
+
+                        <p id="ai-explanation-text" class="text-sm text-stone-300 leading-relaxed mb-4">
+                            Analyzing Chihuahuan Desert vapor pressure deficit and elevation parameters...
+                        </p>
+
+                        <!-- Breakdown Factors -->
+                        <div class="space-y-2.5 border-t border-stone-700/80 pt-3.5 text-xs">
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#E5A93C] shrink-0 mt-0.5"></i>
+                                <div>
+                                    <span class="font-semibold text-white">Elevation & Respiratory Loss:</span>
+                                    <span id="ai-factor-elevation" class="text-stone-400"> At 3,920 ft, drier air accelerates insensible respiratory water loss even in cool weather.</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="flame" class="w-4 h-4 text-[#D96B43] shrink-0 mt-0.5"></i>
+                                <div>
+                                    <span class="font-semibold text-white">Evaporative Cooling Trap:</span>
+                                    <span id="ai-factor-aridity" class="text-stone-400"> Low relative humidity evaporates sweat instantaneously, masking how much fluid you are losing.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Electrolyte Tip Footer -->
+                    <div class="mt-4 pt-3 border-t border-stone-700/80 flex items-center justify-between text-[11px] text-stone-400">
+                        <span id="ai-electrolyte-tip" class="text-sky-300 font-medium">Tip: Add electrolytes every 4th bottle if outdoors.</span>
+                        <span>500 mL / bottle</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. EL PASO - CIUDAD JUÁREZ BORDERPLEX DATA
+        // ==========================================
+        const BORDERPLEX_ZONES = [
+            {
+                id: 'east-ep',
+                name: 'East El Paso',
+                aliases: ['east', 'eastside', 'el paso', 'el paso tx', '79936', '79938', '79925', 'cielo vista', 'montwood'],
+                country: 'TX, USA',
+                lat: 31.7754,
+                lon: -106.2980,
+                elevationFt: 3920,
+                svgX: 525,
+                svgY: 195,
+                terrainNote: 'Open desert mesa with high urban heat retention and low shade canopy.',
+                tempOffsetF: 1
+            },
+            {
+                id: 'downtown-ep',
+                name: 'Downtown El Paso / Segundo Barrio',
+                aliases: ['downtown', 'centro el paso', 'segundo barrio', 'utep', '79901', '79902'],
+                country: 'TX, USA',
+                lat: 31.7587,
+                lon: -106.4869,
+                elevationFt: 3740,
+                svgX: 332,
+                svgY: 242,
+                terrainNote: 'Dense urban concrete core nestled between the Franklin Mountains and Río Grande.',
+                tempOffsetF: 2
+            },
+            {
+                id: 'westside-ep',
+                name: 'Westside / Upper Valley',
+                aliases: ['westside', 'west el paso', 'upper valley', 'coronado', '79912', '79932', 'canutillo'],
+                country: 'TX, USA',
+                lat: 31.8350,
+                lon: -106.5650,
+                elevationFt: 4150,
+                svgX: 245,
+                svgY: 135,
+                terrainNote: 'Western Franklin Mountain foothills with elevated UV exposure and afternoon sun.',
+                tempOffsetF: -1
+            },
+            {
+                id: 'northeast-ep',
+                name: 'Northeast El Paso / Fort Bliss',
+                aliases: ['northeast', 'fort bliss', 'ft bliss', '79904', '79924', '79934', 'transmountain'],
+                country: 'TX, USA',
+                lat: 31.8720,
+                lon: -106.4250,
+                elevationFt: 3980,
+                svgX: 430,
+                svgY: 110,
+                terrainNote: 'Eastern mountain slope exposed to dry desert winds and radiant heat.',
+                tempOffsetF: 0
+            },
+            {
+                id: 'lower-valley',
+                name: 'Lower Valley / Ysleta',
+                aliases: ['lower valley', 'ysleta', '79907', '79915', 'mission valley'],
+                country: 'TX, USA',
+                lat: 31.6950,
+                lon: -106.3250,
+                elevationFt: 3660,
+                svgX: 470,
+                svgY: 285,
+                terrainNote: 'Rio Grande agricultural basin; slightly higher humidity near irrigation canals.',
+                tempOffsetF: 1
+            },
+            {
+                id: 'socorro',
+                name: 'Socorro / San Elizario',
+                aliases: ['socorro', 'san elizario', 'clint', '79927', '79849'],
+                country: 'TX, USA',
+                lat: 31.6350,
+                lon: -106.2650,
+                elevationFt: 3640,
+                svgX: 575,
+                svgY: 325,
+                terrainNote: 'Lower valley river corridor with intense midday solar radiation.',
+                tempOffsetF: 2
+            },
+            {
+                id: 'horizon',
+                name: 'Horizon City',
+                aliases: ['horizon', 'horizon city', '79928', 'eastlake'],
+                country: 'TX, USA',
+                lat: 31.6920,
+                lon: -106.1850,
+                elevationFt: 4020,
+                svgX: 660,
+                svgY: 240,
+                terrainNote: 'High desert eastern plateau with dry winds and minimal cloud cover.',
+                tempOffsetF: 0
+            },
+            {
+                id: 'juarez-centro',
+                name: 'Ciudad Juárez Centro',
+                aliases: ['juarez', 'ciudad juarez', 'cd juarez', 'juarez centro', 'zona centro', '32000'],
+                country: 'CHIH, MEX',
+                lat: 31.7380,
+                lon: -106.4850,
+                elevationFt: 3730,
+                svgX: 315,
+                svgY: 292,
+                terrainNote: 'Historic cross-border urban center with strong asphalt thermal mass.',
+                tempOffsetF: 2
+            },
+            {
+                id: 'pronaf',
+                name: 'Pronaf / Zona Dorada',
+                aliases: ['pronaf', 'zona dorada', 'campestre', 'galerias tec', 'tomas fernandez', '32310'],
+                country: 'CHIH, MEX',
+                lat: 31.7350,
+                lon: -106.4250,
+                elevationFt: 3760,
+                svgX: 395,
+                svgY: 332,
+                terrainNote: 'Central-east commercial corridor of Ciudad Juárez with warm afternoon thermal retention.',
+                tempOffsetF: 1
+            },
+            {
+                id: 'zaragoza',
+                name: 'Zaragoza / Waterfill',
+                aliases: ['zaragoza', 'waterfill', 'rivera del bravo', 'salvador dalí', '32550'],
+                country: 'CHIH, MEX',
+                lat: 31.6750,
+                lon: -106.3450,
+                elevationFt: 3650,
+                svgX: 485,
+                svgY: 365,
+                terrainNote: 'Southeastern Río Bravo border crossing zone; high daytime heat accumulation.',
+                tempOffsetF: 2
+            },
+            {
+                id: 'anapra',
+                name: 'Anapra / Sierra de Juárez',
+                aliases: ['anapra', 'sierra de juarez', 'poniente', 'lomas de poleo'],
+                country: 'CHIH, MEX',
+                lat: 31.7780,
+                lon: -106.5650,
+                elevationFt: 3950,
+                svgX: 215,
+                svgY: 260,
+                terrainNote: 'Rocky foothills on the western border; high wind exposure and rapid evaporation.',
+                tempOffsetF: 0
+            },
+            {
+                id: 'samalayuca',
+                name: 'Samalayuca Dunes',
+                aliases: ['samalayuca', 'medanos', 'dunas', 'ejido samalayuca'],
+                country: 'CHIH, MEX',
+                lat: 31.3420,
+                lon: -106.4750,
+                elevationFt: 4210,
+                svgX: 365,
+                svgY: 432,
+                terrainNote: 'Open silica sand dunes south of Juárez; extreme solar reflection and rapid dehydration risk.',
+                tempOffsetF: 3
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let state = {
+            selectedZone: BORDERPLEX_ZONES[0], // Default: East El Paso
+            weatherMode: 'live', // 'live' | 'december' | 'summer'
+            tempF: 59,
+            humidity: 24,
+            uvIndex: 4.2,
+            windMph: 11,
+            recommendedBottles: 6,
+            drankSet: new Set(),
+            isLiveSuccess: false
+        };
+
+        // ==========================================
+        // 3. INITIALIZATION & MAP RENDERING
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderMapNodes();
+            setupSearchAutocomplete();
+            selectZoneById('east-ep');
+        });
+
+        function renderMapNodes() {
+            const layer = document.getElementById('map-nodes-layer');
+            layer.innerHTML = '';
+
+            BORDERPLEX_ZONES.forEach(zone => {
+                const isSelected = zone.id === state.selectedZone.id;
+                const isUSA = zone.country.includes('USA');
+
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'cursor-pointer transition-transform duration-200 hover:opacity-90');
+                g.onclick = () => selectZoneById(zone.id);
+
+                // Outer pulse ring for selected node
+                if (isSelected) {
+                    const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    pulse.setAttribute('cx', zone.svgX);
+                    pulse.setAttribute('cy', zone.svgY);
+                    pulse.setAttribute('r', '14');
+                    pulse.setAttribute('fill', '#D96B43');
+                    pulse.setAttribute('opacity', '0.28');
+                    g.appendChild(pulse);
+                }
+
+                // Pin circle
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', zone.svgX);
+                circle.setAttribute('cy', zone.svgY);
+                circle.setAttribute('r', isSelected ? '7.5' : '5.5');
+                circle.setAttribute('fill', isSelected ? '#D96B43' : (isUSA ? '#1C1917' : '#0369A1'));
+                circle.setAttribute('stroke', '#FFFFFF');
+                circle.setAttribute('stroke-width', '2');
+                g.appendChild(circle);
+
+                // Label background pill for readability
+                const shortName = zone.name.split('/')[0].trim();
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', zone.svgX);
+                text.setAttribute('y', zone.svgY - 11);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', isSelected ? '11.5' : '9.5');
+                text.setAttribute('font-weight', isSelected ? '800' : '600');
+                text.setAttribute('fill', isSelected ? '#9A3412' : '#292524');
+                text.textContent = shortName;
+                g.appendChild(text);
+
+                layer.appendChild(g);
+            });
+
+            // Move heat glow ring to active node
+            const ring = document.getElementById('active-heat-ring');
+            ring.setAttribute('cx', state.selectedZone.svgX);
+            ring.setAttribute('cy', state.selectedZone.svgY);
+        }
+
+        // ==========================================
+        // 4. LOCATION SEARCH & GEOFENCE VALIDATION
+        // ==========================================
+        function setupSearchAutocomplete() {
+            const input = document.getElementById('location-input');
+            const list = document.getElementById('autocomplete-list');
+
+            input.addEventListener('input', () => {
+                const query = input.value.trim().toLowerCase();
+                if (!query) {
+                    list.classList.add('hidden');
+                    return;
+                }
+
+                const matches = BORDERPLEX_ZONES.filter(z => 
+                    z.name.toLowerCase().includes(query) || 
+                    z.aliases.some(a => a.includes(query))
+                );
+
+                if (matches.length > 0) {
+                    list.innerHTML = matches.map(z => `
+                        <button type="button" onclick="chooseAutocomplete('${z.id}')" class="w-full text-left px-4 py-2.5 hover:bg-orange-50 flex items-center justify-between transition-colors">
+                            <div>
+                                <div class="text-sm font-semibold text-stone-900">${z.name}</div>
+                                <div class="text-[11px] text-stone-500">Elev. ${z.elevationFt.toLocaleString()} ft</div>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-600">${z.country}</span>
+                        </button>
+                    `).join('');
+                    list.classList.remove('hidden');
+                } else {
+                    list.classList.add('hidden');
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    list.classList.add('hidden');
+                    handleLocationSearch();
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !list.contains(e.target)) {
+                    list.classList.add('hidden');
+                }
+            });
+        }
+
+        function chooseAutocomplete(zoneId) {
+            document.getElementById('autocomplete-list').classList.add('hidden');
+            selectZoneById(zoneId);
+        }
+
+        function handleLocationSearch() {
+            const rawQuery = document.getElementById('location-input').value.trim();
+            const query = rawQuery.toLowerCase();
+
+            if (!query) return;
+
+            // Check match inside El Paso - Juarez borderplex
+            const match = BORDERPLEX_ZONES.find(z => 
+                z.name.toLowerCase().includes(query) ||
+                query.includes(z.name.toLowerCase()) ||
+                z.aliases.some(alias => query.includes(alias) || alias.includes(query))
+            );
+
+            if (match) {
+                hideGeofenceAlert();
+                selectZoneById(match.id);
+            } else {
+                showGeofenceAlert(rawQuery);
+            }
+        }
+
+        function showGeofenceAlert(invalidQuery) {
+            const alertBox = document.getElementById('geofence-alert');
+            const alertText = document.getElementById('geofence-alert-text');
+            alertText.innerHTML = `<strong>"${escapeHtml(invalidQuery)}"</strong> is outside the Paso del Norte borderplex. This AI prototype strictly serves <strong>El Paso, TX</strong> and <strong>Ciudad Juárez, CHIH</strong> neighborhoods (e.g., East El Paso, Downtown, Westside, Pronaf, Zaragoza, or Samalayuca).`;
+            alertBox.classList.remove('hidden');
+        }
+
+        function hideGeofenceAlert() {
+            document.getElementById('geofence-alert').classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // 5. ZONE SELECTION & WEATHER ENGINE
+        // ==========================================
+        async function selectZoneById(zoneId) {
+            const zone = BORDERPLEX_ZONES.find(z => z.id === zoneId);
+            if (!zone) return;
+
+            state.selectedZone = zone;
+            document.getElementById('zone-select').value = zone.id;
+            document.getElementById('location-input').value = zone.name;
+            hideGeofenceAlert();
+
+            // Update Map UI
+            document.getElementById('map-zone-title').textContent = zone.name;
+            document.getElementById('map-country-tag').textContent = zone.country;
+            document.getElementById('map-zone-coords').textContent = `${zone.lat.toFixed(2)}° N, ${Math.abs(zone.lon).toFixed(2)}° W • Elev. ${zone.elevationFt.toLocaleString()} ft`;
+            renderMapNodes();
+
+            await updateWeatherData();
+        }
+
+        async function setWeatherMode(mode) {
+            state.weatherMode = mode;
+
+            // Update toggle button styles
+            const modes = ['live', 'december', 'summer'];
+            const btnMap = {
+                live: 'btn-mode-live',
+                december: 'btn-mode-dec',
+                summer: 'btn-mode-summer'
+            };
+
+            modes.forEach(m => {
+                const btn = document.getElementById(btnMap[m]);
+                if (m === mode) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-white text-sky-700 shadow-sm';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition-all';
+                }
+            });
+
+            await updateWeatherData();
+        }
+
+        async function updateWeatherData() {
+            const zone = state.selectedZone;
+            const sourceTag = document.getElementById('weather-source-tag');
+
+            if (state.weatherMode === 'december') {
+                // Simulated Mid-December Chihuahuan Desert Profile (~59°F)
+                state.tempF = 58 + zone.tempOffsetF;
+                state.humidity = zone.id.includes('valley') || zone.id === 'socorro' ? 29 : 23;
+                state.uvIndex = 4.1;
+                state.windMph = 9;
+                sourceTag.textContent = 'SIMULATED: DEC 14';
+            } else if (state.weatherMode === 'summer') {
+                // Simulated Peak July Chihuahuan Desert Heat (~102°F+)
+                state.tempF = 101 + zone.tempOffsetF;
+                state.humidity = zone.id.includes('valley') || zone.id === 'socorro' ? 18 : 12;
+                state.uvIndex = 10.8;
+                state.windMph = 14;
+                sourceTag.textContent = 'SIMULATED: JULY PEAK';
+            } else {
+                // Live Open-Meteo API Fetch for exact neighborhood coordinates
+                sourceTag.textContent = 'FETCHING LIVE...';
+                try {
+                    const url = `https://api.open-meteo.com/v1/forecast?latitude=${zone.lat}&longitude=${zone.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=uv_index_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDenver`;
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Weather API unavailable');
+                    const data = await response.json();
+
+                    state.tempF = Math.round(data.current.temperature_2m);
+                    state.humidity = Math.round(data.current.relative_humidity_2m);
+                    state.windMph = Math.round(data.current.wind_speed_10m);
+                    state.uvIndex = data.daily?.uv_index_max?.[0] ? Number(data.daily.uv_index_max[0].toFixed(1)) : 4.2;
+                    sourceTag.textContent = 'OPEN-METEO LIVE';
+                } catch (err) {
+                    // Graceful fallback to realistic current December El Paso-Juarez conditions
+                    state.tempF = 58 + zone.tempOffsetF;
+                    state.humidity = 24;
+                    state.uvIndex = 4.2;
+                    state.windMph = 10;
+                    sourceTag.textContent = 'DECEMBER BASELINE';
+                }
+            }
+
+            recalculateHydration();
+        }
+
+        // ==========================================
+        // 6. AI HYDRATION ENGINE & BOTTLE CALCULATOR
+        // ==========================================
+        function recalculateHydration() {
+            const zone = state.selectedZone;
+            const activityMultiplier = parseFloat(document.getElementById('activity-select').value);
+
+            // Base baseline: 4.5 bottles (76 oz / 2.25 L) in temperate sea-level conditions
+            let bottlesFloat = 4.5;
+
+            // 1. Heat Load Factor (Chihuahuan Desert thermal curve)
+            if (state.tempF > 60) {
+                // +0.11 bottles per degree above 60°F
+                bottlesFloat += (state.tempF - 60) * 0.11;
+            }
+            if (state.tempF >= 95) {
+                // Extreme heat non-linear boost
+                bottlesFloat += (state.tempF - 94) * 0.14;
+            }
+
+            // 2. Chihuahuan Desert Aridity Factor (Low humidity increases evaporative water loss)
+            if (state.humidity < 35) {
+                bottlesFloat += (35 - state.humidity) * 0.035;
+            }
+
+            // 3. Elevation Factor (El Paso/Juarez sits at 3,640 - 4,210 ft)
+            if (zone.elevationFt >= 3800) {
+                bottlesFloat += 0.4;
+            }
+
+            // 4. Activity / Outdoor Exposure Multiplier
+            bottlesFloat = bottlesFloat * activityMultiplier;
+
+            // Clamp between 5 and 16 standard 500mL (16.9 oz) bottles
+            const targetBottles = Math.max(5, Math.min(16, Math.round(bottlesFloat)));
+            state.recommendedBottles = targetBottles;
+
+            // Prune drankSet if target decreased
+            state.drankSet.forEach(idx => {
+                if (idx >= targetBottles) state.drankSet.delete(idx);
+            });
+
+            updateDashboardUI();
+        }
+
+        function updateDashboardUI() {
+            const zone = state.selectedZone;
+            const tempC = Math.round((state.tempF - 32) * 5 / 9);
+
+            // Update Telemetry Cards
+            document.getElementById('stat-temp-f').textContent = `${state.tempF}°F`;
+            document.getElementById('stat-temp-c').textContent = `(${tempC}°C)`;
+            document.getElementById('stat-humidity').textContent = `${state.humidity}%`;
+
+            // Aridity label
+            const aridityEl = document.getElementById('stat-aridity-label');
+            if (state.humidity <= 20) {
+                aridityEl.textContent = 'Hyper-Arid';
+                aridityEl.className = 'text-[11px] font-semibold text-red-600';
+            } else if (state.humidity <= 35) {
+                aridityEl.textContent = 'Very Dry';
+                aridityEl.className = 'text-[11px] font-semibold text-amber-700';
+            } else {
+                aridityEl.textContent = 'Moderate';
+                aridityEl.className = 'text-[11px] font-semibold text-sky-700';
+            }
+
+            // UV label
+            document.getElementById('stat-uv').textContent = state.uvIndex;
+            const uvLabelEl = document.getElementById('stat-uv-label');
+            uvLabelEl.textContent = state.uvIndex >= 8 ? 'Very High' : (state.uvIndex >= 6 ? 'High' : 'Moderate');
+
+            // Heat Risk & Map Glow Color
+            const riskEl = document.getElementById('stat-risk');
+            const glowStop1 = document.getElementById('glow-stop-1');
+            const glowStop2 = document.getElementById('glow-stop-2');
+            const mapBadgeIcon = document.getElementById('map-badge-icon');
+
+            if (state.tempF >= 95) {
+                riskEl.textContent = 'Extreme Heat';
+                riskEl.className = 'font-display font-bold text-base sm:text-lg text-red-600';
+                glowStop1.setAttribute('stop-color', '#DC2626');
+                glowStop2.setAttribute('stop-color', '#DC2626');
+                mapBadgeIcon.className = 'w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0';
+            } else if (state.tempF >= 80) {
+                riskEl.textContent = 'High Solar';
+                riskEl.className = 'font-display font-bold text-base sm:text-lg text-orange-600';
+                glowStop1.setAttribute('stop-color', '#EA580C');
+                glowStop2.setAttribute('stop-color', '#EA580C');
+                mapBadgeIcon.className = 'w-9 h-9 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center shrink-0';
+            } else {
+                riskEl.textContent = 'Cool / Arid';
+                riskEl.className = 'font-display font-bold text-base sm:text-lg text-sky-700';
+                glowStop1.setAttribute('stop-color', '#0EA5E9');
+                glowStop2.setAttribute('stop-color', '#0EA5E9');
+                mapBadgeIcon.className = 'w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0';
+            }
+
+            // Update Hydration Target Numbers
+            const totalOz = Math.round(state.recommendedBottles * 16.9);
+            const totalLiters = (state.recommendedBottles * 0.5).toFixed(1);
+
+            document.getElementById('bottle-count-target').textContent = state.recommendedBottles;
+            document.getElementById('total-oz-ml').textContent = `${totalOz} oz / ${totalLiters} L`;
+
+            // Update AI Physiology Brief
+            const aiText = document.getElementById('ai-explanation-text');
+            if (state.tempF >= 95) {
+                aiText.innerHTML = `At <strong class="text-amber-300">${state.tempF}°F</strong> with <strong class="text-sky-300">${state.humidity}% humidity</strong> in <strong>${zone.name}</strong>, the Chihuahuan Desert air rapidly draws moisture from your skin and lungs. ${zone.terrainNote} Drink <strong>${state.recommendedBottles} bottles</strong> steadily—do not wait until you feel thirsty.`;
+            } else if (state.tempF >= 78) {
+                aiText.innerHTML = `Warm desert conditions (<strong class="text-amber-300">${state.tempF}°F</strong>, <strong class="text-sky-300">${state.humidity}% RH</strong>) in <strong>${zone.name}</strong> create high evaporative sweat loss. ${zone.terrainNote} Aim for <strong>${state.recommendedBottles} bottles</strong> today.`;
+            } else {
+                aiText.innerHTML = `Even with mild temperatures (<strong class="text-sky-300">${state.tempF}°F</strong>) in <strong>${zone.name}</strong>, the <strong class="text-amber-300">${state.humidity}% low humidity</strong> of the Paso del Norte region silently dehydrates you through respiration. ${zone.terrainNote} Target <strong>${state.recommendedBottles} bottles</strong>.`;
+            }
+
+            document.getElementById('ai-factor-elevation').textContent = ` At ${zone.elevationFt.toLocaleString()} ft in ${zone.name}, lower barometric pressure and dry desert air accelerate insensible respiratory water loss.`;
+            document.getElementById('ai-factor-aridity').textContent = ` With ${state.humidity}% relative humidity, sweat evaporates instantly—preventing visible perspiration cues while depleting plasma volume.`;
+            document.getElementById('ai-electrolyte-tip').textContent = state.recommendedBottles >= 9
+                ? 'Alert: Add sodium/potassium electrolytes every 3rd bottle!'
+                : 'Tip: Add electrolytes every 4th bottle if outdoors.';
+
+            renderBottlesGrid();
+        }
+
+        // ==========================================
+        // 7. INTERACTIVE WATER BOTTLE TRACKER
+        // ==========================================
+        function renderBottlesGrid() {
+            const grid = document.getElementById('bottles-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < state.recommendedBottles; i++) {
+                const isDrank = state.drankSet.has(i);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => toggleBottle(i);
+                btn.className = isDrank
+                    ? 'group relative flex flex-col items-center justify-center p-2.5 rounded-xl bg-sky-500 text-white border-2 border-sky-600 shadow-sm transition-all transform active:scale-95'
+                    : 'group relative flex flex-col items-center justify-center p-2.5 rounded-xl bg-stone-50 hover:bg-sky-50 text-stone-600 hover:text-sky-700 border-2 border-dashed border-stone-300 hover:border-sky-400 transition-all transform active:scale-95';
+
+                btn.innerHTML = `
+                    <!-- Custom Bottle SVG -->
+                    <svg viewBox="0 0 36 64" class="w-7 h-11 mb-1 transition-transform group-hover:scale-105">
+                        <!-- Cap -->
+                        <rect x="13" y="2" width="10" height="5" rx="1.5" fill="${isDrank ? '#E0F2FE' : '#0284C7'}" />
+                        <!-- Neck -->
+                        <path d="M14 7 H22 L25 15 H11 Z" fill="${isDrank ? '#BAE6FD' : '#E2E8F0'}" />
+                        <!-- Body -->
+                        <rect x="9" y="15" width="18" height="45" rx="4" fill="${isDrank ? '#FFFFFF' : '#F1F5F9'}" stroke="${isDrank ? '#0369A1' : '#94A3B8'}" stroke-width="2"/>
+                        <!-- Water Fill -->
+                        <rect x="11" y="${isDrank ? '18' : '34'}" width="14" height="${isDrank ? '40' : '24'}" rx="2.5" fill="${isDrank ? '#0EA5E9' : '#7DD3FC'}" opacity="${isDrank ? '1' : '0.65'}"/>
+                        ${isDrank ? '<path d="M14 38 L17 41 L23 34" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' : ''}
+                    </svg>
+                    <span class="text-[11px] font-bold">#${i + 1}</span>
+                `;
+
+                grid.appendChild(btn);
+            }
+
+            updateTrackerProgress();
+        }
+
+        function toggleBottle(index) {
+            if (state.drankSet.has(index)) {
+                state.drankSet.delete(index);
+            } else {
+                state.drankSet.add(index);
+            }
+            renderBottlesGrid();
+        }
+
+        function resetDrankBottles() {
+            state.drankSet.clear();
+            renderBottlesGrid();
+        }
+
+        function updateTrackerProgress() {
+            const drankCount = state.drankSet.size;
+            const total = state.recommendedBottles;
+            const pct = total > 0 ? Math.min(100, Math.round((drankCount / total) * 100)) : 0;
+
+            document.getElementById('drank-counter-badge').textContent = `${drankCount} / ${total} Drank`;
+            document.getElementById('hydration-progress-bar').style.width = `${pct}%`;
+
+            const completeMsg = document.getElementById('completion-message');
+            if (drankCount >= total && total > 0) {
+                completeMsg.classList.remove('hidden');
+            } else {
+                completeMsg.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
